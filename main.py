@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from google import genai
+from parse_args import args
 
 def token_usage_metadata(response_metadata):
     response_tokens = response_metadata.candidates_token_count
@@ -19,7 +20,7 @@ def main():
 
     response = client.models.generate_content(
         model = "gemma-4-31b-it",
-        contents = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
+        contents = args.user_prompt
     )
 
     response_metadata = response.usage_metadata
