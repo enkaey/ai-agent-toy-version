@@ -14,6 +14,8 @@ parser = argparse.ArgumentParser(description="Test Gemma 4 Agent")
 #Toggle between different Gemma 4 sizes
 parser.add_argument("--model", type=check_model, default="gemma-4-31b-it", help="Select the specific Gemma 4 version.")
 
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+
 #User Prompt (Not optional)
 parser.add_argument("user_prompt", type=str, help="User prompt")
 
