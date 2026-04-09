@@ -22,6 +22,7 @@ def get_files_info(working_directory, directory = "."):
         #So, we identify if the target_dir is within wd_abs_path
         valid_target_dir = os.path.commonpath([wd_abs_path, target_dir]) == wd_abs_path
 
+
         if not valid_target_dir:
             raise PermissionError(f'Cannot list "{directory}" as it is outside the permitted working directory')
         
