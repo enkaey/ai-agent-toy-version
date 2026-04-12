@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from parse_args import args
+from call_functions import available_functions
 
 def token_usage_metadata(response_metadata):
     response_tokens = response_metadata.candidates_token_count
@@ -10,9 +11,17 @@ def token_usage_metadata(response_metadata):
     return f"Prompt tokens: {prompt_tokens}\nResponse tokens: {response_tokens}"
 
 def generate_content(client, messages):
+    system_prompt = """You are a helpful AI coding agent.
+
+When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
+
+- List files and directories
+
+All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons."""
     response = client.models.generate_content(
         model = args.model,
-        contents = messages
+        contents = messages,
+        config = types.GenerateContentConfig(system_instruction=system_prompt, tools=[available_functions])
     )
     return response
 
@@ -37,6 +46,10 @@ def main():
         print(f"User prompt: {args.user_prompt}")
         print(token_usage_metadata(response_metadata))
     print(f"Response:\n{response.text}")
+    
+    if response.function_calls:
+        for function_call in response.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
 
 
 if __name__ == "__main__":
