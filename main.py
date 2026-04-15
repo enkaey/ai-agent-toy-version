@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from parse_args import args
-from call_functions import available_functions
+from call_functions import available_functions, call_function
 
 def token_usage_metadata(response_metadata):
     response_tokens = response_metadata.candidates_token_count
@@ -44,16 +44,29 @@ def main():
     response = generate_content(client, messages)
 
     response_metadata = response.usage_metadata
-
+    
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(token_usage_metadata(response_metadata))
-    print(f"Response:\n{response.text}")
+
+    function_results = []
     
     if response.function_calls:
         for function_call in response.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
-
-
+            function_call_result = call_function(function_call, args.verbose)
+            
+            if (
+                not function_call_result.parts
+                or not function_call_result.parts[0].function_response
+                or not function_call_result.parts[0].function_response.response
+            ):
+                raise RuntimeError(f"Empty function response for {function_call.name}")
+            
+            function_results.append(function_call_result.parts[0])
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+    else:
+        print(f"Response:\n{response.text}")
+            
 if __name__ == "__main__":
     main()
